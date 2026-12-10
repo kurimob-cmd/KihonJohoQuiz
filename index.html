@@ -45,7 +45,8 @@ footer{font-size:11px;color:#8a99aa;margin-top:14px;text-align:center}
       <option>コンピュータシステム</option><option>ネットワーク</option><option>セキュリティ</option>
       <option>データベース</option><option>マネジメント</option>
     </select>
-    <button id="startBtn">10問スタート</button>
+    <select id="count"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option></select>
+    <button id="startBtn">スタート</button>
     <button class="sub2" id="oneBtn">1問だけ</button>
     <button class="sub2" id="reviewBtn">🔁 復習</button>
   </div>
@@ -277,7 +278,7 @@ $("nextBtn").onclick=()=>{
     $("score").textContent="";
   }
 };
-$("startBtn").onclick=()=>start(10);
+$("startBtn").onclick=()=>start(+$("count").value);
 $("oneBtn").onclick=()=>start(1);
 $("reviewBtn").onclick=()=>start(20,true);
 updateReviewBtn();
