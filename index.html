@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>基本情報 過去問トレーニング — 電卓付き</title>
+<meta name="description" content="基本情報技術者試験の科目A対策。計算問題に使える電卓付き、解説付き、ブラウザだけ・登録不要・無料。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef2f7;color:#1c2733;display:flex;flex-direction:column;align-items:center;padding:14px 8px 90px;min-height:100dvh}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{font-size:12px;color:#5b6b7c;margin-bottom:12px;text-align:center}
+.panel{background:#fff;border-radius:14px;padding:16px;width:min(96vw,640px);box-shadow:0 4px 18px #0001}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}
+.tag{background:#e3ecf7;color:#24507e;border-radius:999px;padding:3px 10px;font-weight:bold}
+.tag.calc{background:#fde8e0;color:#b84a2e}
+#q{font-size:17px;line-height:1.7;white-space:pre-wrap;margin:6px 0 14px}
+.choice{display:block;width:100%;text-align:left;background:#f4f7fb;border:2px solid #d5e0ec;border-radius:10px;padding:13px;margin:8px 0;font-size:15px;cursor:pointer;font-family:inherit}
+.choice.correct{background:#e2f5e6;border-color:#2e9e57}
+.choice.wrong{background:#fde8e0;border-color:#d9534f}
+.choice:disabled{cursor:default;color:#1c2733}
+#explain{display:none;background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:12px;font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{font-family:inherit;font-weight:bold;background:#24507e;color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:15px}
+button.sub2{background:#5b6b7c}
+select{font-size:15px;padding:11px;border-radius:10px;border:1px solid #c4d2e0;font-family:inherit}
+#score{font-size:13px;color:#5b6b7c;margin-top:10px}
+#calcBtn{position:fixed;right:16px;bottom:16px;background:#b84a2e;border-radius:999px;padding:16px 22px;font-size:17px;box-shadow:0 6px 20px #0004;z-index:10}
+#calc{display:none;position:fixed;right:16px;bottom:84px;width:280px;background:#1c2733;border-radius:16px;padding:14px;box-shadow:0 10px 30px #0006;z-index:10}
+#calcDisp{background:#0d141c;color:#9fe8b1;font-family:monospace;font-size:22px;text-align:right;padding:12px;border-radius:8px;min-height:52px;word-break:break-all}
+#calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+#calcKeys button{background:#2c3a49;padding:14px 0;font-size:17px;border-radius:9px}
+#calcKeys button.op{background:#24507e}
+#calcKeys button.eq{background:#b84a2e}
+footer{font-size:11px;color:#8a99aa;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<h1>📘 基本情報 過去問トレーニング</h1>
+<div class="sub">科目A対策・解説付き・忘却曲線で復習・計算問題は右下の電卓で</div>
+<div class="panel">
+  <div class="row" style="margin-top:0">
+    <select id="cat">
+      <option value="">全分野</option><option>基礎理論</option><option>アルゴリズム</option>
+      <option>コンピュータシステム</option><option>ネットワーク</option><option>セキュリティ</option>
+      <option>データベース</option><option>マネジメント</option>
+    </select>
+    <button id="startBtn">10問スタート</button>
+    <button class="sub2" id="oneBtn">1問だけ</button>
+    <button class="sub2" id="reviewBtn">🔁 復習</button>
+  </div>
+  <div id="score"></div>
+  <div id="quiz" style="display:none">
+    <div class="meta"><span class="tag" id="qcat"></span><span class="tag calc" id="qcalc" style="display:none">🧮 計算問題</span><span class="tag" id="qnum"></span></div>
+    <div id="q"></div>
+    <div id="choices"></div>
+    <div id="explain"></div>
+    <div class="row"><button id="nextBtn" style="display:none">次へ →</button></div>
+  </div>
+  <div id="result" style="display:none"></div>
+</div>
+<footer>問題は過去問の傾向に沿ったオリジナル問題です · ブラウザだけ・登録不要・無料</footer>
+<button id="calcBtn">🧮 電卓</button>
+<div id="calc">
+  <div id="calcDisp">0</div>
+  <div id="calcKeys"></div>
+</div>
+<script>
+"use strict";
+/* [分野, 計算?, 問題, [選択肢4], 正解index, 解説] */
+const Q=[
+["基礎理論",1,"2進数 101101 を10進数で表すとどれか。",["41","43","45","47"],2,"32+8+4+1=45。左から32,16,8,4,2,1の位。"],
+["基礎理論",1,"16進数 2F を10進数で表すとどれか。",["31","45","47","63"],2,"2×16+15=47。F=15。"],
+["基礎理論",1,"8ビットで表せる符号なし整数の最大値はいくらか。",["127","255","256","511"],1,"2の8乗−1=255。"],
+["基礎理論",1,"集合A={1,2,3,4}、B={3,4,5} のとき、A∩B の要素数はどれか。",["1","2","3","5"],1,"共通部分は{3,4}で2個。"],
+["基礎理論",1,"命題「PならばQ」の対偶はどれか。",["QならばP","PでないならばQでない","QでないならばPでない","PかつQでない"],2,"対偶は逆向きに否定したもの。元の命題と真偽が一致する。"],
+["基礎理論",1,"サイコロを2回振って、目の和が7になる確率はいくらか。",["1/12","1/6","5/36","7/36"],1,"組み合わせは(1,6)(2,5)(3,4)(4,3)(5,2)(6,1)の6通り。6/36=1/6。"],
+["基礎理論",1,"10進数 0.625 を2進数で表すとどれか。",["0.101","0.110","0.011","0.1001"],0,"0.5+0.125=0.101。"],
+["基礎理論",0,"論理演算 A AND (NOT A) の結果はどれか。",["常に0","常に1","Aと同じ","Aの否定"],0,"Aとその否定のANDは常に0。"],
+["アルゴリズム",0,"要素数nの配列を二分探索するとき、計算量はどれか。",["O(1)","O(log n)","O(n)","O(n log n)"],1,"半分ずつ絞るのでO(log n)。整列済みが前提。"],
+["アルゴリズム",0,"スタックのデータの出し入れ方式はどれか。",["FIFO","LIFO","ランダム","優先度順"],1,"後入れ先出し（Last In First Out）。キューがFIFO。"],
+["アルゴリズム",1,"クイックソートの平均計算量はどれか。",["O(n)","O(n log n)","O(n²)","O(2ⁿ)"],1,"平均O(n log n)、最悪O(n²)。"],
+["アルゴリズム",0,"ハッシュ表で衝突が起きたときの対処法でないものはどれか。",["チェイン法","オープンアドレス法","再ハッシュ","二分探索"],3,"二分探索は整列配列の探索法で、衝突対処ではない。"],
+["コンピュータシステム",1,"クロック周波数3GHzのCPUが1クロックに1命令実行できるとき、1秒間に実行できる命令数はどれか。",["3×10⁶","3×10⁸","3×10⁹","3×10¹²"],2,"3GHz=3×10⁹クロック/秒。"],
+["コンピュータシステム",1,"キャッシュのヒット率90%、キャッシュアクセス10ns、主記憶100nsのとき、平均アクセス時間はいくらか。",["19ns","55ns","90ns","100ns"],0,"0.9×10+0.1×100=19ns。"],
+["コンピュータシステム",0,"OSの役割でないものはどれか。",["プロセス管理","メモリ管理","表計算","ファイル管理"],2,"表計算はアプリケーションソフトの役割。"],
+["コンピュータシステム",1,"MTBFが900時間、MTTRが100時間のシステムの稼働率はいくらか。",["0.8","0.85","0.9","0.95"],2,"900/(900+100)=0.9。"],
+["コンピュータシステム",1,"直列に接続された稼働率0.9の装置2台の全体の稼働率はいくらか。",["0.81","0.9","0.95","0.99"],0,"直列は掛け算。0.9×0.9=0.81。"],
+["ネットワーク",0,"TCPの特徴として正しいものはどれか。",["コネクションレス型","到達確認と再送制御がある","音声通話に最適","ヘッダが小さい"],1,"TCPはコネクション型で信頼性重視。UDPが速度重視。"],
+["ネットワーク",1,"100Mbpsの回線で50MBのファイルを転送するのにかかる時間はおよそ何秒か。（1MB=10⁶バイト、効率100%）",["0.5秒","4秒","8秒","40秒"],1,"50MB=400Mビット。400/100=4秒。バイトとビットの換算が鍵。"],
+["ネットワーク",0,"DNSの役割はどれか。",["IPアドレスをMACアドレスに変換","ドメイン名をIPアドレスに変換","メールを配送","暗号化通信"],1,"名前解決。MAC変換はARP。"],
+["ネットワーク",0,"HTTPSで使われる暗号化プロトコルはどれか。",["SSH","TLS","FTP","SNMP"],1,"HTTPS=HTTP over TLS。"],
+["ネットワーク",1,"IPv4アドレスのビット数はどれか。",["32ビット","64ビット","128ビット","256ビット"],0,"IPv4は32ビット、IPv6は128ビット。"],
+["セキュリティ",0,"公開鍵暗号方式で、暗号化に使う鍵はどれか。",["送信者の秘密鍵","受信者の公開鍵","受信者の秘密鍵","共通鍵"],1,"受信者の公開鍵で暗号化し、受信者の秘密鍵で復号する。"],
+["セキュリティ",0,"デジタル署名で保証できるものはどれか。",["機密性","完全性と真正性","可用性","匿名性"],1,"改ざん検知（完全性）と送信者の証明（真正性）。機密性は暗号化の役割。"],
+["セキュリティ",0,"SQLインジェクション対策として適切なものはどれか。",["プレースホルダを使う","パスワードを長くする","ポートを閉じる","ウイルス対策ソフト"],0,"SQL文と入力値を分離するプレースホルダ（バインド変数）が基本。"],
+["セキュリティ",0,"多要素認証の組み合わせとして適切なものはどれか。",["パスワードと暗証番号","パスワードと指紋","IDとパスワード","秘密の質問とパスワード"],1,"知識・所持・生体の異なる要素を組み合わせる。パスワード+暗証番号は両方とも知識。"],
+["セキュリティ",0,"フィッシング対策として最も適切なものはどれか。",["メールのリンクからログインする","URLを自分で入力して公式サイトを開く","添付ファイルを開く","パスワードを使い回す"],1,"リンクを踏まず、公式サイトへ直接アクセスする。"],
+["データベース",0,"関係データベースで主キーの条件として正しいものはどれか。",["NULLを許す","重複を許す","一意でNULLでない","数値型のみ"],2,"主キーは一意性と非NULLが必須。"],
+["データベース",0,"SQLで条件に合う行を取り出す句はどれか。",["ORDER BY","WHERE","GROUP BY","HAVING"],1,"WHEREは行の絞り込み、HAVINGはグループ化後の絞り込み。"],
+["データベース",1,"表Aが100行、表Bが50行のとき、直積（クロス結合）の行数はどれか。",["50","100","150","5000"],3,"100×50=5000行。"],
+["データベース",0,"正規化の目的として正しいものはどれか。",["検索を速くする","データの冗長性を減らし更新時の不整合を防ぐ","容量を増やす","暗号化する"],1,"冗長性排除と更新異常の防止が目的。"],
+["データベース",0,"トランザクションのACID特性に含まれないものはどれか。",["原子性","一貫性","独立性","可用性"],3,"ACIDは原子性・一貫性・独立性・永続性。"],
+["マネジメント",1,"EVMでEV=80、PV=100、AC=90のとき、SPIはいくらか。",["0.8","0.89","1.11","1.25"],0,"SPI=EV/PV=80/100=0.8。1未満は遅れ。"],
+["マネジメント",1,"EVMでEV=80、AC=100のとき、CPIはいくらか。",["0.8","1.0","1.25","1.8"],0,"CPI=EV/AC=80/100=0.8。1未満は予算超過。"],
+["マネジメント",0,"クリティカルパスの説明として正しいものはどれか。",["最も費用がかかる経路","最も時間がかかる経路で、遅れると全体が遅れる","最も短い経路","人員が最も多い経路"],1,"最長経路が全体の所要期間を決める。"],
+["マネジメント",1,"作業量120人日の作業を4人で行うとき、単純計算で何日かかるか。",["20日","30日","40日","60日"],1,"120/4=30日。"],
+["マネジメント",0,"SLAの説明として正しいものはどれか。",["サービスレベル合意書","システム監査基準","ソフトウェアライセンス","セキュリティ方針"],0,"Service Level Agreement。"],
+["基礎理論",1,"符号付き8ビットの2の補数表現で、−1はどれか。",["10000001","11111111","01111111","10000000"],1,"2の補数で−1は全ビット1。"],
+["アルゴリズム",1,"要素数1000の整列済み配列を二分探索するとき、最大でおよそ何回比較するか。",["10回","100回","500回","1000回"],0,"2¹⁰=1024なので約10回。"],
+["ネットワーク",1,"伝送速度10Mbps、伝送効率80%の回線で、8MBのデータを送る時間はおよそ何秒か。（1MB=10⁶バイト）",["6.4秒","8秒","10秒","12.5秒"],2,"8MB=64Mビット。実効速度は10×0.8=8Mbps。64/8=8秒。"],
+];
+let deck=[],idx=0,score=0,answered=false;
+/* 忘却曲線（Leitner式）: 正解で箱が上がり間隔が延びる。不正解で箱1に戻る */
+const INTERVALS=[1,3,7,14,30];
+let srs={};
+try{srs=JSON.parse(localStorage.getItem("kihonjoho.srs.v1")||"{}");}catch(e){}
+function saveSrs(){try{localStorage.setItem("kihonjoho.srs.v1",JSON.stringify(srs));}catch(e){}}
+function dueCount(){const now=Date.now();return Q.filter((q,i)=>srs[i]&&srs[i].due<=now).length;}
+function updateReviewBtn(){document.getElementById("reviewBtn").textContent="🔁 復習（"+dueCount()+"問）";}
+function record(qi,ok){
+  const cur=srs[qi]||{box:-1,due:0};
+  cur.box=ok?Math.min(INTERVALS.length-1,cur.box+1):0;
+  cur.due=Date.now()+INTERVALS[cur.box]*86400000;
+  srs[qi]=cur;saveSrs();updateReviewBtn();
+}
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(n,reviewOnly){
+  const cat=$("cat").value;
+  const now=Date.now();
+  let pool=Q.map((q,i)=>({q,i})).filter(x=>(!cat||x.q[0]===cat)&&(!reviewOnly||(srs[x.i]&&srs[x.i].due<=now)));
+  if(reviewOnly&&pool.length===0){
+    $("result").style.display="block";$("quiz").style.display="none";
+    $("result").innerHTML="<div style='font-size:17px;font-weight:bold'>今は復習する問題がありません🎉</div><div style='margin-top:8px;color:#5b6b7c'>忘却曲線に沿って、解いた問題は1日→3日→7日→14日→30日後に復習に出てきます。</div>";
+    return;
+  }
+  deck=shuffle(pool).slice(0,Math.min(n,pool.length));
+  idx=0;score=0;
+  $("result").style.display="none";$("quiz").style.display="block";
+  show();
+}
+function show(){
+  answered=false;
+  const q=deck[idx].q;
+  $("qcat").textContent=q[0];
+  $("qcalc").style.display=q[1]?"":"none";
+  $("qnum").textContent=(idx+1)+" / "+deck.length;
+  $("q").textContent=q[2];
+  $("explain").style.display="none";
+  $("nextBtn").style.display="none";
+  $("score").textContent="現在のスコア: "+score+" / "+idx+"問正解";
+  const order=shuffle([0,1,2,3]);
+  $("choices").innerHTML="";
+  order.forEach((oi,pos)=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.textContent="アイウエ"[pos]+"　"+q[3][oi];
+    b.onclick=()=>{
+      if(answered)return;answered=true;
+      const ok=oi===q[4];
+      if(ok)score++;
+      record(deck[idx].i,ok);
+      [...$("choices").children].forEach((c,i)=>{
+        c.disabled=true;
+        if(order[i]===q[4])c.classList.add("correct");
+        else if(i===pos)c.classList.add("wrong");
+      });
+      $("explain").style.display="block";
+      $("explain").textContent=(ok?"⭕ 正解！":"❌ 不正解")+"\n"+q[5];
+      $("nextBtn").style.display="";
+      $("nextBtn").textContent=idx+1<deck.length?"次へ →":"結果を見る";
+    };
+    $("choices").appendChild(b);
+  });
+}
+$("nextBtn").onclick=()=>{
+  idx++;
+  if(idx<deck.length)show();
+  else{
+    $("quiz").style.display="none";
+    const r=$("result");r.style.display="block";
+    const pct=Math.round(score/deck.length*100);
+    r.innerHTML="<div style='font-size:20px;font-weight:bold'>結果: "+score+" / "+deck.length+"問正解（"+pct+"%）</div>"+
+      "<div style='margin-top:8px;color:#5b6b7c'>"+(pct>=80?"合格ライン超え。この調子！":pct>=60?"あと少し。解説を読み直そう。":"解説を読んで、もう一度挑戦しよう。")+"</div>";
+    $("score").textContent="";
+  }
+};
+$("startBtn").onclick=()=>start(10);
+$("oneBtn").onclick=()=>start(1);
+$("reviewBtn").onclick=()=>start(20,true);
+updateReviewBtn();
+/* calculator */
+let expr="";
+const keys=["C","(",")","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="];
+keys.forEach(k=>{
+  const b=document.createElement("button");
+  b.textContent=k;
+  if("÷×−+()".includes(k))b.className="op";
+  if(k==="=")b.className="eq";
+  b.onclick=()=>{
+    if(k==="C")expr="";
+    else if(k==="⌫")expr=expr.slice(0,-1);
+    else if(k==="="){
+      try{
+        const js=expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+        if(!/^[0-9+\-*/.() ]+$/.test(js))throw 0;
+        const v=Function('"use strict";return('+js+')')();
+        expr=String(Math.round(v*1e10)/1e10);
+      }catch(e){expr="Error";}
+    }
+    else expr=(expr==="Error"?"":expr)+k;
+    $("calcDisp").textContent=expr||"0";
+  };
+  $("calcKeys").appendChild(b);
+});
+$("calcBtn").onclick=()=>{
+  const c=$("calc");
+  c.style.display=c.style.display==="block"?"none":"block";
+};
+</script>
+</body>
+</html>
