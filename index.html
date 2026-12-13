@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>基本情報 過去問トレーニング — 電卓付き</title>
 <meta property="og:title" content="基本情報 過去問トレーニング — 電卓付き">
 <meta property="og:description" content="基本情報技術者試験の科目A対策。計算問題に使える電卓付き、解説付き、ブラウザだけ・登録不要・無料。">
@@ -14,22 +14,22 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef2f7;color:#1c2733;display:flex;flex-direction:column;align-items:center;padding:14px 8px 90px;min-height:100dvh}
 h1{font-size:22px;margin:4px 0 2px}
-.sub{font-size:12px;color:#5b6b7c;margin-bottom:12px;text-align:center}
+.sub{font-size:13px;color:#4a5d70;margin-bottom:12px;text-align:center}
 .panel{background:#fff;border-radius:14px;padding:16px;width:min(96vw,640px);box-shadow:0 4px 18px #0001}
-.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:10px}
 .tag{background:#e3ecf7;color:#24507e;border-radius:999px;padding:3px 10px;font-weight:bold}
-.tag.calc{background:#fde8e0;color:#b84a2e}
+.tag.calc{background:#fde8e0;color:#9c3a20}
 #q{font-size:17px;line-height:1.7;white-space:pre-wrap;margin:6px 0 14px}
-.choice{display:block;width:100%;text-align:left;background:#f4f7fb;color:#1c2733;border:2px solid #d5e0ec;border-radius:10px;padding:13px;margin:8px 0;font-size:15px;cursor:pointer;font-family:inherit}
+.choice{display:block;width:100%;text-align:left;background:#f4f7fb;color:#1c2733;border:2px solid #d5e0ec;border-radius:10px;padding:13px;margin:8px 0;font-size:16px;cursor:pointer;font-family:inherit}
 .choice.correct{background:#e2f5e6;border-color:#2e9e57}
 .choice.wrong{background:#fde8e0;border-color:#d9534f}
 .choice:disabled{cursor:default;color:#1c2733}
-#explain{display:none;background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:12px;font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:12px}
+#explain{display:none;background:#fff8e6;border:1px solid #ecd9a0;border-radius:10px;padding:12px;font-size:16px;line-height:1.7;white-space:pre-wrap;margin-top:12px}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-button{font-family:inherit;font-weight:bold;background:#24507e;color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:15px}
-button.sub2{background:#5b6b7c}
-select{font-size:15px;padding:11px;border-radius:10px;border:1px solid #c4d2e0;font-family:inherit}
-#score{font-size:13px;color:#5b6b7c;margin-top:10px}
+button{font-family:inherit;font-weight:bold;background:#24507e;color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:16px}
+button.sub2{background:#4a5d70}
+select{font-size:16px;padding:11px;border-radius:10px;border:1px solid #c4d2e0;font-family:inherit}
+#score{font-size:14px;color:#4a5d70;margin-top:10px}
 #calcBtn{position:fixed;right:16px;bottom:16px;background:#b84a2e;border-radius:999px;padding:16px 22px;font-size:17px;box-shadow:0 6px 20px #0004;z-index:10}
 #calc{display:none;position:fixed;right:16px;bottom:84px;width:280px;background:#1c2733;border-radius:16px;padding:14px;box-shadow:0 10px 30px #0006;z-index:10}
 #calcDisp{background:#0d141c;color:#9fe8b1;font-family:monospace;font-size:22px;text-align:right;padding:12px;border-radius:8px;min-height:52px;word-break:break-all}
@@ -37,7 +37,15 @@ select{font-size:15px;padding:11px;border-radius:10px;border:1px solid #c4d2e0;f
 #calcKeys button{background:#2c3a49;padding:14px 0;font-size:17px;border-radius:9px}
 #calcKeys button.op{background:#24507e}
 #calcKeys button.eq{background:#b84a2e}
-footer{font-size:11px;color:#8a99aa;margin-top:14px;text-align:center}
+footer{font-size:12.5px;color:#54687c;margin-top:14px;text-align:center}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button,input,select,textarea{min-height:44px}
+:focus-visible{outline:3px solid #24507e;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+.row label{align-self:center;font-size:14px;font-weight:bold;color:#4a5d70}
 </style>
 </head>
 <body>
@@ -45,11 +53,13 @@ footer{font-size:11px;color:#8a99aa;margin-top:14px;text-align:center}
 <div class="sub">科目A対策・全250問・解説付き・忘却曲線で復習・計算問題は右下の電卓で</div>
 <div class="panel">
   <div class="row" style="margin-top:0">
+    <label for="cat">分野</label>
     <select id="cat">
       <option value="">全分野</option><option>基礎理論</option><option>アルゴリズム</option>
       <option>コンピュータシステム</option><option>ネットワーク</option><option>セキュリティ</option>
       <option>データベース</option><option>マネジメント</option>
     </select>
+    <label for="count">問題数</label>
     <select id="count"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option></select>
     <button id="startBtn">スタート</button>
     <button class="sub2" id="oneBtn">1問だけ</button>
@@ -60,15 +70,15 @@ footer{font-size:11px;color:#8a99aa;margin-top:14px;text-align:center}
     <div class="meta"><span class="tag" id="qcat"></span><span class="tag calc" id="qcalc" style="display:none">🧮 計算問題</span><span class="tag" id="qnum"></span></div>
     <div id="q"></div>
     <div id="choices"></div>
-    <div id="explain"></div>
+    <div id="explain" aria-live="polite"></div>
     <div class="row"><button id="nextBtn" style="display:none">次へ →</button></div>
   </div>
-  <div id="result" style="display:none"></div>
+  <div id="result" style="display:none" aria-live="polite"></div>
 </div>
 <footer>過去問はIPA公開問題より（出典明記）／その他はオリジナル問題 · ブラウザだけ・登録不要・無料</footer>
-<button id="calcBtn">🧮 電卓</button>
+<button id="calcBtn" aria-expanded="false" aria-controls="calc">🧮 電卓</button>
 <div id="calc">
-  <div id="calcDisp">0</div>
+  <div id="calcDisp" role="status" aria-live="polite">0</div>
   <div id="calcKeys"></div>
 </div>
 <script>
@@ -348,7 +358,7 @@ function start(n,reviewOnly){
   let pool=Q.map((q,i)=>({q,i})).filter(x=>(!cat||x.q[0]===cat)&&(!reviewOnly||(srs[x.i]&&srs[x.i].due<=now)));
   if(reviewOnly&&pool.length===0){
     $("result").style.display="block";$("quiz").style.display="none";
-    $("result").innerHTML="<div style='font-size:17px;font-weight:bold'>今は復習する問題がありません🎉</div><div style='margin-top:8px;color:#5b6b7c'>忘却曲線に沿って、解いた問題は1日→3日→7日→14日→30日後に復習に出てきます。</div>";
+    $("result").innerHTML="<div style='font-size:17px;font-weight:bold'>今は復習する問題がありません🎉</div><div style='margin-top:8px;color:#4a5d70'>忘却曲線に沿って、解いた問題は1日→3日→7日→14日→30日後に復習に出てきます。</div>";
     return;
   }
   deck=shuffle(pool).slice(0,Math.min(n,pool.length));
@@ -398,7 +408,7 @@ $("nextBtn").onclick=()=>{
     const r=$("result");r.style.display="block";
     const pct=Math.round(score/deck.length*100);
     r.innerHTML="<div style='font-size:20px;font-weight:bold'>結果: "+score+" / "+deck.length+"問正解（"+pct+"%）</div>"+
-      "<div style='margin-top:8px;color:#5b6b7c'>"+(pct>=80?"合格ライン超え。この調子！":pct>=60?"あと少し。解説を読み直そう。":"解説を読んで、もう一度挑戦しよう。")+"</div>";
+      "<div style='margin-top:8px;color:#4a5d70'>"+(pct>=80?"合格ライン超え。この調子！":pct>=60?"あと少し。解説を読み直そう。":"解説を読んで、もう一度挑戦しよう。")+"</div>";
     $("score").textContent="";
   }
 };
@@ -432,7 +442,9 @@ keys.forEach(k=>{
 });
 $("calcBtn").onclick=()=>{
   const c=$("calc");
-  c.style.display=c.style.display==="block"?"none":"block";
+  const open=c.style.display!=="block";
+  c.style.display=open?"block":"none";
+  $("calcBtn").setAttribute("aria-expanded",String(open));
 };
 </script>
 </body>
