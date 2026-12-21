@@ -9,3 +9,12 @@
 - ブラウザだけ・登録不要・無料
 
 遊ぶ: https://kurimob-cmd.github.io/KihonJohoQuiz/
+
+## 他の資格試験クイズ
+
+- [ITパスポート 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/ITPassportQuiz/)
+- [FP3級・FP2級 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/FPQuiz/)
+- [第二種電気工事士 学科試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/DenkiKojiQuiz/)
+- [介護福祉士国家試験 過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/KaigoFukushiQuiz/)
+- [応用情報技術者試験 過去問クイズ（午前・無料・解説付き）](https://kurimob-cmd.github.io/OyoJohoQuiz/)
+- [情報セキュリティマネジメント試験（SG）過去問クイズ（無料・解説付き）](https://kurimob-cmd.github.io/SgQuiz/)
