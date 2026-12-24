@@ -1,0 +1,18 @@
+{
+  "name": "基本情報 過去問トレーニング",
+  "short_name": "基本情報",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#24507e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
